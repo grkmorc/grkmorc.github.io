@@ -2,7 +2,7 @@
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kapışma mini oyunlar</title>
-<meta name="description" content="İki kişilik 23 mini oyun: sudoku yarışı, kart, penaltı, hava hokeyi, pişti ve daha fazlası. Aynı cihazda, online ya da bilgisayara karşı.">
+<meta name="description" content="İki kişilik 24 mini oyun: sudoku yarışı, kart, penaltı, hava hokeyi, pişti ve daha fazlası. Aynı cihazda, online ya da bilgisayara karşı.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;900&display=swap">
 <style>
 :root{color-scheme:light;--r:#f4452f;--b:#2450e6;--y:#ffcb2e;--ink:#1b1433;--w:#fff;--soft:#fff0bd}
@@ -60,6 +60,8 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:900;padding:0;margin-bot
 .step{display:flex;align-items:center;gap:12px;justify-content:center}.step button{width:52px;height:52px;border-radius:12px;background:var(--ink);color:#fff;font-weight:900;font-size:26px}.step b{font-size:36px;min-width:48px}
 .fc{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.fc button{padding:4px;border-radius:14px}.fc button svg{width:46px;height:46px}.fc [aria-pressed=true]{background:var(--ink)}
 .ball{animation:bl .5s ease-out}@keyframes bl{from{transform:translate(var(--x),var(--y2)) scale(1.6)}}.keep{animation:kp .4s ease-out}@keyframes kp{from{transform:translateX(var(--x))}}
+.ucs{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;align-items:start}.uc{background:var(--soft);border-top:8px solid var(--c);border-radius:12px;padding:8px 10px}.uc h3{font-size:17px;margin-bottom:4px;overflow-wrap:anywhere}.uc div{display:flex;align-items:center;gap:8px;padding:4px 0;border-top:2px solid #0001}.uc div span{font-size:13px;color:#5c5868;min-width:18px}.uc div b{font-size:20px;letter-spacing:.08em}.uc em{margin-left:auto;display:flex;gap:4px;font-style:normal}.uc em i{font-style:normal;font-weight:900;border-radius:7px;padding:1px 7px;background:#d5d0de}.uc .ar{background:#147a41;color:#fff}.uc .ek{background:#ffcb2e}
+.nt{display:flex;gap:5px;margin-top:6px}.nt button{flex:1;height:44px;border-radius:9px;background:var(--soft);font-weight:900;font-size:18px}.nt [aria-pressed=true]{background:#d5d0de;color:#5c5868;text-decoration:line-through}
 .rng{position:relative;width:100%;height:26px;border-radius:13px;background:#ddd;overflow:hidden}.rng i{position:absolute;top:0;bottom:0;background:var(--c)}
 .gold{background:var(--ink);color:var(--y);font-weight:900;border-radius:12px;padding:8px 16px}
 .chips .jk{min-height:48px;border-radius:12px;padding:0 16px;font-weight:600;background:var(--c);color:#fff;border:4px solid transparent}.chips .jk[data-on="1"]{border-color:var(--ink);box-shadow:0 0 0 3px var(--y)}.chips .jk:disabled{background:#c9c5d3;color:var(--ink)}
@@ -385,6 +387,7 @@ const KW='ADRES AHLAK AHŞAP AKREP ALARM ALBÜM ALTIN ANTİK ARABA ASKER ASTAR A
 const KWS=[...new Set(KW)];
 const mark=(g,w)=>{const o=[0,0,0,0,0],l=[...w];[...g].forEach((c,i)=>{if(l[i]==c){o[i]=2;l[i]=0}});[...g].forEach((c,i)=>{if(!o[i]){const j=l.indexOf(c);if(j>=0){o[i]=1;l[j]=0}}});return o};
 const kbd=(f,cls=()=>'',ex=0)=>`<div class="kb">${KB.map((r,i)=>`<div>${ex&&i==2?ui('went','Gönder','w'):''}${[...r].map(c=>f(c,cls(c))).join('')}${ex&&i==2?ui('wdel','Sil','w'):''}</div>`).join('')}</div>`;
+let NT={};const is3=v=>/^[1-9]\d\d$/.test(v)&&new Set(v).size==3,pm=(g,x)=>{let a=0,b=0;[...g].forEach((c,i)=>{if(x[i]==c)a++;else if(x.includes(c))b++});return[a,b]};
 const letter=e=>{const c=e&&e.key.length==1?e.key.toLocaleUpperCase('tr'):'';return c&&AB.includes(c)?c:''};
 const CATS=['Hayvan','Yiyecek','Eşya','Yer','Kişi','Film ya da dizi','Diğer'],ISC=['İsim','Şehir','Ülke','Hayvan','Bitki','Eşya','Ünlü','Dizi/Film'];
 const form=(id,lab,b,u,p,x='')=>`<div class="f"><label for="${id}">${lab}<input id="${id}" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${clean(D[id]||'')}" ${x}></label><div class="err" role="status">${D.err||''}</div>${ui(u+':'+p,b,'big')}</div>`;
@@ -446,6 +449,16 @@ sayi:{name:'Sayı avı',desc:'1-100 arası gizli bir sayı tut. Sırayla rakibin
  view(s){if(!s.x[1]||!s.x[2]){const p=L()?(s.x[1]?2:1):me;if(s.x[p])return`<div class="card">${face(p)}<h2>Sayın kilitli</h2><p>${M.n[oth(p)]} sayısını seçiyor…</p></div>`;
    return`<div class="card">${face(p)}<h2>${M.n[p]} sayı tutuyor</h2>${L()?`<p>${M.n[oth(p)]} ekrana bakmasın!</p>`:''}${form('d_n','1 ile 100 arası gizli sayın','Sayıyı kilitle','num:x',p,'inputmode="numeric" maxlength="3"')}</div>`}
   const my=mine(s)&&!s.w,p=s.t;return`<div class="card"><h2>${s.w?'Sayılar açıldı':turn(s)}</h2>${s.ok&&!s.w?`<p class="gold">${M.n[s.f]} buldu! ${M.n[s.t]} için son tahmin</p>`:''}${[1,2].map(q=>{const l=s.g[q].at(-1),h=s.x[oth(q)];return`<div class="p${q}" style="width:100%;text-align:left"><b>${M.n[q]}</b>: ${l?`${l}, ${l==h?'buldu!':l<h?'daha yukarı ↑':'daha aşağı ↓'}`:'henüz tahmin yok'}<div class="rng" role="img" aria-label="${s.lo[q]} ile ${s.hi[q]} arası"><i style="left:${s.lo[q]-1}%;width:${s.hi[q]-s.lo[q]+1}%"></i></div><span>${s.lo[q]} - ${s.hi[q]} arası${s.w?`, sayı ${h}`:''}</span></div>`}).join('')}${my?form('d_n','Tahminin','Tahmin et','num:g',p,'inputmode="numeric" maxlength="3"'):''}</div>`}},
+
+uc:{name:'Sayı tahmin',desc:'Rakamları farklı 3 basamaklı gizli bir sayı tut, sırayla rakibinkini tahmin et. + rakam doğru, yeri de doğru. - rakam var ama yeri yanlış. İlk bulan kazanır.',keys:'Örnek: sayı 619 ise 123 tahmini 1-, 691 tahmini 1+ 2- alır. İlk başlayan bulursa diğerinin son bir hakkı olur.',
+ init(){const t=1+R(2);return{x:[0,'',''],t,f:t,g:[0,[],[]],ok:0}},
+ act(s,p,[k,v]){v=String(v);if(!is3(v))return;if(k=='x'){if(!s.x[p])s.x[p]=v;return}
+  if(k!='g'||!s.x[1]||!s.x[2]||p!=s.t)return;s.g[p].push(v);const hit=v==s.x[oth(p)];if(p==s.f){if(hit)s.ok=1}else{if(hit)s.w=s.ok?3:p;else if(s.ok)s.w=s.f}s.t=oth(p)},
+ view(s){if(!s.x[1]||!s.x[2]){const p=L()?(s.x[1]?2:1):me;if(s.x[p])return`<div class="card">${face(p)}<h2>Sayın: ${s.x[p]}</h2><p>${M.n[oth(p)]} sayısını seçiyor…</p></div>`;
+   return`<div class="card">${face(p)}<h2>${M.n[p]} sayı tutuyor</h2>${L()?`<p>${M.n[oth(p)]} ekrana bakmasın!</p>`:''}${form('d_u','Gizli sayın (3 farklı rakam)','Sayıyı kilitle','uck:x',p,'inputmode="numeric" maxlength="3"')}</div>`}
+  const my=mine(s)&&!s.w,p=L()?s.t:me,nk=M.no+':'+p,nt=NT[nk]||'';
+  const col=q=>`<div class="p${q} uc"><h3>${M.n[q]}</h3>${s.g[q].map((v,i)=>{const[a,b]=pm(v,s.x[oth(q)]);return`<div><span>${i+1}.</span><b>${v}</b><em aria-label="${a} artı, ${b} eksi">${a?`<i class="ar">${a}+</i>`:''}${b?`<i class="ek">${b}-</i>`:''}${a||b?'':'<i>0</i>'}</em></div>`}).join('')||'<p>Henüz tahmin yok</p>'}${s.w?`<p>Aradığı sayı: <b>${s.x[oth(q)]}</b></p>`:''}</div>`;
+  return`<div class="card" style="max-width:640px"><h2>${s.w?'Sayılar açıldı':turn(s)}</h2>${s.ok&&!s.w?`<p class="gold">${M.n[s.f]} buldu! ${M.n[s.t]} için son tahmin</p>`:''}${!L()?`<p>Senin sayın: <b>${s.x[me]}</b></p>`:''}${my?form('d_u','Tahminin (3 farklı rakam)','Tahmin et','uck:g',p,'inputmode="numeric" maxlength="3"'):''}<div class="ucs">${col(1)}${col(2)}</div>${s.w?'':`<div style="width:100%"><p>${L()?M.n[p]+' notları':'Notların'}: elediğin rakama dokun</p><div class="nt">${[...'0123456789'].map(d=>ui(`not:${p}:${d}`,d,'',`aria-pressed="${nt.includes(d)}"`)).join('')}</div></div>`}</div>`}},
 
 zar:{name:'Yalancı zar',desc:'Herkesin 5 gizli zarı var. “Masada en az şu kadar şu zar var” diye iddia et, rakip artırır ya da “Yalan!” der. 1’ler her sayının yerine geçer. 3 tur alan kazanır.',keys:'Artırırken ya adedi yükselt ya da aynı adette daha büyük zar söyle.',
  init:()=>roll({pt:[0,0,0],t:1+R(2),n:0}),
@@ -570,6 +583,7 @@ const AI={
  dortlu:{can:s=>s.t==2,d:()=>rn(8,14),go:s=>[['d',yes([.3,.08,0])?R(7):neg([...s.b],'2',by([1,3,5]))[1]]]},
  mat:qz,renk:qz,bilgi:qz,kelime:qz,
  isim:{can:s=>s.st=='w'&&!s.ok[2]||s.st=='r'&&!s.ok[2],d:s=>s.st=='r'?8:by([rn(640,800),rn(460,600),rn(320,430)]),go:s=>s.st=='r'?[['k']]:[['a',IB[s.h].map(x=>x!='-'&&yes([.55,.75,.95])?x:'')],['f']]},
+ uc:{can:s=>!s.x[2]||(s.x[1]&&s.t==2),d:()=>rn(14,28),go(s){const al=[];for(let i=102;i<988;i++)if(is3(''+i))al.push(''+i);if(!s.x[2])return[['x',pick(al)]];const g=s.g[2],ok=al.filter(v=>g.every(q=>pm(q,v).join()==pm(q,s.x[1]).join()));return[['g',pick(yes([.4,.75,1])?ok:al)]]}},
  sayi:{can:s=>!s.x[2]||(s.x[1]&&s.t==2),d:()=>rn(10,20),go(s){if(!s.x[2])return[['x',1+R(100)]];const a=s.lo[2],b=s.hi[2];return[['g',yes([.6,.3,0])?a+R(b-a+1):(a+b)>>1]]}},
  hafiza:{can:s=>s.t==2&&!s.q,d:()=>rn(6,10),go(s){const fr=[...s.m].flatMap((v,i)=>v=='0'&&!s.o.includes(i)?[i]:[]),kn=fr.filter(i=>bmem[i]);if(s.o.length){const m=kn.find(i=>s.k[i]==s.k[s.o[0]]);return[['f',m??pick(fr.filter(i=>!bmem[i]).concat(fr.every(i=>bmem[i])?fr:[]))]]}for(const i of kn)if(kn.some(j=>j!=i&&s.k[i]==s.k[j]))return[['f',i]];const u=fr.filter(i=>!bmem[i]);return[['f',pick(u.length?u:fr)]]}},
  amiral:{can:s=>s.x[2]<0||(s.x[1]>=0&&s.t==2),d:()=>rn(9,18),go(s){if(s.x[2]<0)return[['x',R(25)]];return[['s',pick([...s.g[2]].flatMap((v,i)=>v=='0'?[i]:[]))]]}},
@@ -593,10 +607,10 @@ function win2(s,w,m){s.pt[w]++;s.st='s';s.k=20;s.m=m}
 function judge(s){const[,a,b]=s.ms;if(a&&b&&a==b){s.st='s';s.k=20;s.m='Tıpatıp aynı!'}else win2(s,!b||(a&&a<b)?1:2,'');if(!s.m)s.m=M.n[!b||(a&&a<b)?1:2]+' daha hızlı'}
 const TW=60,TH=39,OP={u:'d',d:'u',l:'r',r:'l'},TSTEP=66;
 function tr(s){const g='0'.repeat(TW*TH);s.x=[0,20*TW+9,18*TW+50];s.g=put(put(g,s.x[1],'1'),s.x[2],'2');s.d=[0,'r','l'];s.nx=[0,'',''];s.pa=[0,'',''];s.de=[0,0,0];s.k=10;s.e=0;s.m='';return s}
-const ids=['sudoku','kart','hokey','penalti','pisti','mayin','adam','refleks','zar','bul','dortlu','mat','isim','tron','sayi','hafiza','renk','amiral','tkm','kutu','bilgi','halat','kelime'];
+const ids=['sudoku','kart','hokey','penalti','pisti','mayin','adam','refleks','zar','bul','dortlu','mat','isim','tron','uc','sayi','hafiza','renk','amiral','tkm','kutu','bilgi','halat','kelime'];
 /* tile icons */
 const I=(b,x)=>`<svg viewBox="0 0 60 60" aria-hidden="true"><rect width="60" height="60" rx="14" fill="${b}"/>${x}</svg>`,T=(t,x,y,s=20,c='#fff')=>`<text x="${x}" y="${y}" font-size="${s}" font-weight="900" fill="${c}" text-anchor="middle" font-family="Rubik,sans-serif">${t}</text>`;
-const IC={hokey:I('#23a5d8','<path d="M30 6v48" stroke="#fff" stroke-width="3"/><circle cx="30" cy="30" r="9" fill="none" stroke="#fff" stroke-width="3"/><circle cx="15" cy="36" r="8" fill="#f4452f"/><circle cx="46" cy="22" r="8" fill="#2450e6"/><circle cx="32" cy="29" r="5" fill="#1b1433"/>'),
+const IC={uc:I('#0f7a80',T('619',30,31,20)+T('+',20,52,21,'#ffcb2e')+T('-',40,52,24,'#ffcb2e')),hokey:I('#23a5d8','<path d="M30 6v48" stroke="#fff" stroke-width="3"/><circle cx="30" cy="30" r="9" fill="none" stroke="#fff" stroke-width="3"/><circle cx="15" cy="36" r="8" fill="#f4452f"/><circle cx="46" cy="22" r="8" fill="#2450e6"/><circle cx="32" cy="29" r="5" fill="#1b1433"/>'),
 pisti:I('#8b1d3a','<rect x="11" y="13" width="22" height="33" rx="4" fill="#fff" transform="rotate(-10 22 30)"/><rect x="27" y="13" width="22" height="33" rx="4" fill="#fff" transform="rotate(8 38 30)"/>'+T('J',38,36,18,'#1b1433')),
 mayin:I('#4a4457','<circle cx="30" cy="33" r="13" fill="#1b1433"/><path d="M30 12v42M9 33h42M15 18l30 30M45 18 15 48" stroke="#1b1433" stroke-width="4"/><circle cx="25" cy="28" r="4" fill="#fff"/>'),adam:I('#e0307a','<ellipse cx="20" cy="18" rx="8" ry="10" fill="#ffcb2e"/><ellipse cx="38" cy="17" rx="8" ry="10" fill="#fff"/><path d="m20 28 10 14 8-15" stroke="#1b1433" stroke-width="2" fill="none"/><circle cx="30" cy="46" r="7" fill="#5b86ff"/>'),
 bul:I('#1b1433','<rect x="7" y="22" width="14" height="16" rx="3" fill="#1c9a52"/><rect x="23" y="22" width="14" height="16" rx="3" fill="#e07000"/><rect x="39" y="22" width="14" height="16" rx="3" fill="#5c5868"/>'+T('B',14,35,12)+T('U',30,35,12)+T('L',46,35,12)),
@@ -617,8 +631,8 @@ bilgi:I('#2450e6',T('?',30,44,40)),halat:I('#a06a2c','<path d="M4 30h52" stroke=
 
 /* ---------- app state ---------- */
 let old=null,ac=null,rcode='',lastE,myE=0,svT=0,D={},dk='',at=0,mode='home',me=0,M=null,seen=0,goT={n:0,t:0},quit=0,last='',room,grm,seq=0,q=[],hostId,gPeer,gSeq=0,net='',lobby=[];
-const C={n1:'',n2:'',tgt:5,sz:6,ord:'lose',gold:1,snd:1,bot:1,v:4,on:[...ids]};
-try{const o=JSON.parse(localStorage.kapisma||'{}');for(const k in C)if(typeof o[k]==typeof C[k])C[k]=o[k];if(!(o.v>=2))C.on.push('adam','bul','isim','penalti','sayi','zar');if(!(o.v>=3))C.on.push('hokey','pisti','mayin');C.v=3;C.on=ids.filter(x=>C.on.includes(x));if(!C.on.length)C.on=[...ids]}catch{}
+const C={n1:'',n2:'',tgt:5,sz:6,ord:'lose',gold:1,snd:1,bot:1,v:5,on:[...ids]};
+try{const o=JSON.parse(localStorage.kapisma||'{}');for(const k in C)if(typeof o[k]==typeof C[k])C[k]=o[k];if(!(o.v>=2))C.on.push('adam','bul','isim','penalti','sayi','zar');if(!(o.v>=3))C.on.push('hokey','pisti','mayin');if(!(o.v>=5))C.on.push('uc');C.v=5;C.on=ids.filter(x=>C.on.includes(x));if(!C.on.length)C.on=[...ids]}catch{}
 const save=()=>{try{localStorage.kapisma=JSON.stringify(C)}catch{}};
 const nm=(v,d)=>clean(v.trim()).slice(0,14)||d;
 const isHost=()=>mode=='local'||mode=='host'||mode=='bot',net2=()=>mode=='host'||mode=='guest';
@@ -722,6 +736,7 @@ const U={kat(){const c=wkod.trim().toLowerCase();if(!/^[a-z0-9]{6}$/.test(c)){we
  wch(c){if((D.w||'').length<5)D.w=(D.w||'')+c;D.err=''},wdel(){D.w=(D.w||'').slice(0,-1);D.err=''},went(){if((D.w||'').length<5){D.err='5 harf yazman lazım';return}const w=D.w;D.w='';D.err='';send(L()?M.s.t:me,['w',w])},
  word(p){const w=norm(D.d_w||'');if(!isW(w,3,12)){D.err='Sadece Türkçe harfler, boşluksuz, 3-12 harf';return}const c=D.cat??6;D={};send(+p,['w',w,c])},
  num(k,p){const v=+D.d_n;if(!Number.isInteger(v)||v<1||v>100){D.err='1 ile 100 arası bir sayı yaz';return}D={};send(+p,[k,v])},
+ uck(k,p){const v=String(D.d_u||'').trim();if(!is3(v)){D.err='3 farklı rakam yaz, 0 ile başlamasın';return}D={};send(+p,[k,v])},not(p,d){const k=M.no+':'+p,o=NT[k]||'';NT={...NT,[k]:o.includes(d)?o.replace(d,''):o+d}},
  isf(p){flushA(+p);send(+p,['f'])}};
 const flushA=p=>{clearTimeout(at);at=0;if(M?.ph=='play'&&M.s?.an)send(p,['a',ISC.map((_,i)=>clean(D['d_a'+i]||''))])};
 const fire=e=>{const a=e.target.closest?.('[data-a]');if(!a||a.disabled||!M)return false;const act=JSON.parse(a.dataset.a),p=L()?+a.dataset.p||M.s?.t||1:me;send(p,act);return true};
@@ -729,7 +744,7 @@ app.addEventListener('pointerdown',e=>{if(e.button)return;const a=e.target.close
 app.addEventListener('click',e=>{const u=e.target.closest('[data-u]');if(u){const[f,...r]=u.dataset.u.split(':');U[f](...r);render();return}
  const a=e.target.closest('[data-a]');if(a&&(a.dataset.a.startsWith('["#')||e.detail==0))fire(e)});
 app.addEventListener('input',e=>{const k={n1:'n1',n2:'n2',on:'n1'}[e.target.id];if(e.target.id=='kod')wkod=e.target.value;if(k){C[k]=e.target.value;save()}else if(e.target.id.startsWith('d_')){D[e.target.id]=e.target.value;if(e.target.dataset.p&&!at)at=setTimeout(flushA,300,+e.target.dataset.p)}});
-addEventListener('keydown',e=>{if(e.target.tagName=='INPUT'){if(e.key=='Enter'&&e.target.id.startsWith('d_')&&!e.isComposing){e.preventDefault();const f=[...app.querySelectorAll('.f input')],i=f.indexOf(e.target);f[i+1]?f[i+1].focus():e.target.closest('.card').querySelector('[data-u^=word],[data-u^=num],[data-u^=isf]')?.click()}return}if(e.ctrlKey||e.metaKey||(e.altKey&&!e.getModifierState('AltGraph')))return;
+addEventListener('keydown',e=>{if(e.target.tagName=='INPUT'){if(e.key=='Enter'&&e.target.id.startsWith('d_')&&!e.isComposing){e.preventDefault();const f=[...app.querySelectorAll('.f input')],i=f.indexOf(e.target);f[i+1]?f[i+1].focus():e.target.closest('.card').querySelector('[data-u^=word],[data-u^=num],[data-u^=uck],[data-u^=isf]')?.click()}return}if(e.ctrlKey||e.metaKey||(e.altKey&&!e.getModifierState('AltGraph')))return;
  if(M?.ph=='play'&&!M.s.w){const g=G[gid()];if(g.key)for(const p of L()?[1,2]:[me]){const a=g.key(M.s,p,e.code,e);if(a===0){e.preventDefault();return}if(a){e.preventDefault();if(!e.repeat||a[0]=='m')send(p,a);return}}}
  if((e.key=='Enter'||e.key==' ')&&e.target.matches?.('svg [data-a]')){e.preventDefault();fire(e)}});
 addEventListener('keyup',e=>{if(M?.ph=='play'&&(e.code=='Space'||e.code=='Enter')&&G[gid()].key)e.preventDefault()});
